@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScalePulse — Ad Spend & Agency ROI Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e1b4b, #090d16); color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .app { max-width: 920px; width: 100%; background: #0f172a; border: 1px solid #312e81; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.65); overflow: hidden; }
+  .top { padding: 20px 26px; background: #020617; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #a78bfa; }
+  h1 { font-size: 21px; margin-top: 4px; }
+  .tabs { display: flex; background: #0f172a; padding: 4px; border-radius: 10px; border: 1px solid #1e293b; }
+  .tab { border: none; background: transparent; color: #94a3b8; padding: 8px 14px; border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .tab.active { background: #7c3aed; color: #fff; }
+  .main { display: grid; grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 760px) { .main { grid-template-columns: 1fr; } }
+  .left { padding: 26px; border-right: 1px solid #1e293b; display: flex; flex-direction: column; gap: 20px; }
+  .s-box { background: #020617; border: 1px solid #1e293b; padding: 14px 16px; border-radius: 12px; }
+  .s-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.5px; }
+  .val { font-size: 17px; font-weight: 800; color: #a78bfa; }
+  input[type="range"] { width: 100%; accent-color: #8b5cf6; cursor: pointer; }
+  .ch-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .ch { background: #020617; border: 1px solid #334155; border-radius: 10px; padding: 10px; text-align: center; color: #fff; cursor: pointer; }
+  .ch.active { background: rgba(124, 58, 237, 0.2); border: 2px solid #8b5cf6; }
+  .ch b { display: block; font-size: 13px; }
+  .ch small { color: #94a3b8; font-size: 11px; }
+  .right { padding: 26px; background: #060b19; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .hero { background: linear-gradient(145deg, #1e1b4b, #0f172a); border: 1px solid #4c1d95; border-radius: 14px; padding: 20px; }
+  .big-num { font-size: 38px; font-weight: 900; color: #34d399; margin: 4px 0 8px; }
+  .roas-pill { display: inline-block; font-size: 12px; font-weight: 700; color: #c4b5fd; background: rgba(139, 92, 246, 0.2); padding: 4px 12px; border-radius: 99px; }
+  .bar-wrap { margin-top: 14px; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 5px; }
+  .bar-bg { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; display: flex; }
+  .bar-cost { background: #f43f5e; height: 100%; transition: 0.3s; }
+  .bar-prof { background: #10b981; height: 100%; transition: 0.3s; }
+  .rows { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+  .r { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid #1e293b; }
+  .r span { color: #94a3b8; }
+  .cta { width: 100%; background: #7c3aed; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .cta:hover { background: #6d28d9; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div><span class="tag">B2B Growth & Agency Calculator</span><h1>Paid Ads ROI & Revenue Forecaster</h1></div>
+    <div class="tabs"><button type="button" class="tab active" id="curUsd">$ USD</button><button type="button" class="tab" id="curEur">€ EUR</button></div>
+  </div>
+  <div class="main">
+    <div class="left">
+      <div>
+        <span class="lbl">Traffic Channel Preset</span>
+        <div class="ch-grid">
+          <button type="button" class="ch active" data-cpc="1.4" data-conv="3.2"><b>Meta Ads</b><small>FB & Instagram</small></button>
+          <button type="button" class="ch" data-cpc="2.8" data-conv="4.5"><b>Google Search</b><small>High Intent</small></button>
+          <button type="button" class="ch" data-cpc="0.9" data-conv="2.1"><b>TikTok Ads</b><small>Viral Scale</small></button>
+        </div>
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Monthly Ad Spend</span><span class="val" id="spendOut">$5,000</span></div>
+        <input type="range" id="spend" min="500" max="50000" step="500" value="5000">
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Average Cost Per Click (CPC)</span><span class="val" id="cpcOut">$1.40</span></div>
+        <input type="range" id="cpc" min="0.2" max="10" step="0.1" value="1.4">
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Landing Page Conversion Rate</span><span class="val" id="convOut">3.2%</span></div>
+        <input type="range" id="conv" min="0.5" max="15" step="0.1" value="3.2">
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Average Order Value (AOV)</span><span class="val" id="aovOut">$120</span></div>
+        <input type="range" id="aov" min="20" max="1000" step="10" value="120">
+      </div>
+    </div>
+    <div class="right">
+      <div>
+        <div class="hero">
+          <div style="font-size:12px;color:#c4b5fd">Projected Monthly Net Profit</div>
+          <div class="big-num" id="profitOut">+$8,714</div>
+          <div class="roas-pill" id="roasOut">ROAS: 2.74x • 174% ROI</div>
+          <div class="bar-wrap">
+            <div class="bar-labels"><span>Ad Spend</span><span>Net Profit</span></div>
+            <div class="bar-bg"><div class="bar-cost" id="barCost" style="width:36%"></div><div class="bar-prof" id="barProf" style="width:64%"></div></div>
+          </div>
+        </div>
+        <div class="rows" style="margin-top:18px">
+          <div class="r"><span>Estimated Monthly Clicks</span><strong id="clicksOut">3,571</strong></div>
+          <div class="r"><span>New Customers / Sales</span><strong id="leadsOut">114</strong></div>
+          <div class="r"><span>Cost Per Acquisition (CPA)</span><strong id="cpaOut">$43.75</strong></div>
+          <div class="r" style="border:none"><span>Gross Monthly Revenue</span><strong id="revOut" style="color:#a78bfa">$13,714</strong></div>
+        </div>
+      </div>
+      <button type="button" class="cta" id="copyBtn">Copy Forecast Report to Clipboard</button>
+    </div>
+  </div>
+</div>
+<script src="roi.js"></script>
+</body>
+</html>
